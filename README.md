@@ -1,0 +1,21 @@
+# Austin's Games: the website
+
+Plain HTML and CSS, nothing to install. The whole website is the `docs` folder; upload that folder to any web host.
+
+## Look at it on this computer
+Run `python3 -m http.server 8123 --directory docs`, then open http://localhost:8123.
+Opening the files by double-click shows the pages, but games will not start that way.
+
+## Update The Logothete
+1. In the game's folder, run `sh tools/export_web.sh`.
+2. Copy everything in its `web/build` folder into `docs/logothete/play`.
+
+## Add a game
+1. Copy the `docs/logothete` folder, give it the new game's name, and change the words and pictures in its `index.html`.
+2. Put the game's web export in its `play` folder. For Godot, turn **Thread Support** off in the Web export settings, so it runs on any host.
+3. In `docs/index.html`, copy one `<section class="game ...">` block and change it.
+4. Add the game to the `<nav>` at the top of each page.
+5. In `docs/style.css`, copy the `.logothete{...}` line near the top to give the game its own colors.
+
+## Put changes online
+In GitHub Desktop, write a short summary, click **Commit to main**, then **Push origin**. The website updates a few minutes later.

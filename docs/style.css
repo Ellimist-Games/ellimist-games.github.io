@@ -1,0 +1,74 @@
+@font-face{font-family:Cinzel;src:url(fonts/cinzel.ttf);font-weight:400 900;font-display:swap}
+@font-face{font-family:Alegreya;src:url(fonts/alegreya.ttf);font-weight:400 900;font-display:swap}
+
+/* Each game sets its own colors with one of these two classes. */
+.logothete{--ground:#14505a;--ink:#f7eeda;--quiet:#cfe0dc;--accent:#f0cf73;--on-accent:#26131f;--title:Cinzel,Georgia,serif}
+.rootwire{--ground:#221f42;--ink:#f6eee6;--quiet:#cbc5e0;--accent:#ff9a54;--on-accent:#221126;--title:Alegreya,Georgia,serif}
+
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;background:#26131f;color:#f7eeda;font:500 18px/1.5 Alegreya,Georgia,serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.2em}
+h1,h2,h3,p{margin:0}
+h1,h2{line-height:1.05;text-wrap:balance}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+header,footer,.band{padding-inline:max(5vw,18px)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:28px;background:#26131f}
+header a{display:inline-flex;align-items:center;min-height:52px;text-decoration:none}
+header a:hover{text-decoration:underline}
+header .home{font-size:23px;font-weight:800}
+nav{display:flex;gap:24px}
+footer{background:#26131f;padding-block:32px;color:#d9c9bd}
+
+.game{background:var(--ground);color:var(--ink)}
+.picture{width:100%;height:min(58vh,46vw);min-height:250px;object-fit:cover}
+.logothete .picture{object-position:50% 100%}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px 6vw;padding-block:34px 60px;align-items:start}
+.band.intro h1,.band.intro h2{margin:0;font:800 clamp(38px,5.4vw,68px)/1.02 var(--title);color:var(--accent)}
+.intro .state{margin-top:12px;color:var(--quiet)}
+.intro p.lead{font-size:clamp(20px,1.8vw,24px);line-height:1.4;max-width:38ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:24px}
+.button{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:4px;background:var(--accent);color:var(--on-accent);font-size:20px;font-weight:800;text-decoration:none}
+.button:hover{filter:brightness(1.1)}
+.actions a:not(.button){display:inline-flex;align-items:center;min-height:44px}
+
+.band{padding-block:clamp(40px,5vw,76px)}
+.band h2{font:800 clamp(28px,3vw,42px)/1.1 var(--title);margin-bottom:24px}
+.marble{background:#efe4cb;color:#3a2024}
+.porphyry{background:#4a1f38}
+.night{background:#17152e}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:5vw;align-items:center}
+.two p+p{margin-top:16px}
+.facts{display:grid;gap:12px;margin:0;grid-template-columns:auto minmax(0,1fr);column-gap:24px}
+.facts dt{font-weight:800}.facts dd{margin:0}
+
+.crew{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:30px 18px;margin:0;padding:0;list-style:none}
+.crew h3{margin-top:10px;font:800 17px/1.2 var(--title);color:var(--accent)}
+.crew .role{color:#e3cdd8;font-size:16px;line-height:1.3}
+.crew .line{margin-top:6px;font-size:16px;line-height:1.35}
+
+.view{position:relative}
+.view .picture{height:min(66vh,56vw)}
+.choose{display:flex;flex-wrap:wrap;gap:12px 40px;padding-block:16px;background:#17152e}
+fieldset{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;border:0}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+fieldset label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;cursor:pointer}
+fieldset label:hover{background:#ffffff1c}
+fieldset input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+fieldset label:has(:checked){background:var(--accent);color:var(--on-accent);font-weight:800}
+fieldset label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.tribes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 4vw}
+.tribes h3{font-size:26px;line-height:1.15;color:var(--accent)}
+.tribes .place{color:var(--quiet);margin-bottom:12px}
+.tribes p+p{margin-top:12px}
+.tribes .place+p{margin-top:0}
+
+@media(max-width:1000px){.crew{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){
+ .intro,.two,.tribes{grid-template-columns:minmax(0,1fr)}
+ .crew{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .picture,.view .picture{height:62vw}
+ .choose{gap:8px}
+}

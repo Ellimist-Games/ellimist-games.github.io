@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Logothete</title>
+<meta name="claude:search" content="A playable strategy game in Byzantine mosaic style. You run a palace office: read the trouble marked on a map, choose which agents to send, and keep the Palace, Church, Army and Street on your side. Two maps, a city and an eastern frontier, and eight agents. A dispatch management game with short timed days.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#26131f;color:#efe4cb;font:17px/1.45 Palatino,"Palatino Linotype","Book Antiqua",serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;display:block;outline:none}
+#cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:#4a1f38;border:10px solid #1f3f73;outline:3px solid #d8a93a;outline-offset:-14px}
+h1{margin:0;font-size:clamp(32px,8vw,52px);line-height:1.05;color:#f0cf73}
+p{margin:0;max-width:34ch}
+progress{width:min(280px,70vw);height:12px;accent-color:#d8a93a}
+button{min-height:48px;padding:0 28px;font:inherit;font-size:19px;color:#26131f;background:#f0cf73;border:2px solid #d8a93a;border-radius:3px}
+button:focus-visible{outline:3px solid #efe4cb}
+#turn{display:none}
+@media (orientation:portrait) and (max-width:700px){#turn{display:block}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="cover">
+<h1>The Logothete</h1>
+<p id="turn">Turn your phone sideways to play.</p>
+<p id="note" role="status">Laying the tiles</p>
+<progress id="bar" max="1" value="0"></progress>
+<button id="play" hidden>Play</button>
+</div>
+<script src="index.js"></script>
+<script>
+{
+// The engine is stored compressed; unpack it when Godot asks for it.
+const ENGINE = 'engine.wasm.gz', PACK = 'index.pck';
+const SIZES = {[ENGINE]: 9237423, [PACK]: 31858792};
+const $ = id => document.getElementById(id), got = {};
+const fail = e => { console.error(e); $('note').textContent = 'The game could not start: ' + (e && e.message || e); $('bar').hidden = true; $('cover').hidden = false; };
+async function load(name) {
+  const r = await realFetch(name);
+  if (!r.ok) throw new Error(name + ' did not load (' + r.status + ')');
+  const parts = [], reader = r.body.getReader();
+  got[name] = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    parts.push(value); got[name] += value.length;
+    $('bar').value = Math.min(1, Object.values(got).reduce((a, b) => a + b) / (SIZES[ENGINE] + SIZES[PACK]));
+  }
+  return new Blob(parts);
+}
+const realFetch = window.fetch.bind(window);
+async function unpack(blob) {
+  const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  if (head[0] !== 0x1f || head[1] !== 0x8b) return blob;  // the server already unpacked it
+  return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+}
+Promise.all([load(ENGINE).then(unpack), load(PACK)]).then(([wasm, pack]) => {
+  window.fetch = (url, opts) => {
+    const name = String(url && url.url || url);
+    if (name.endsWith('index.wasm')) return Promise.resolve(new Response(wasm, {headers: {'Content-Type': 'application/wasm'}}));
+    if (name.endsWith('index.pck')) return Promise.resolve(new Response(pack));
+    return realFetch(url, opts);
+  };
+  $('bar').hidden = true; $('note').hidden = true; $('play').hidden = false;
+}).catch(fail);
+// Starting from a tap is what lets a phone play sound.
+$('play').addEventListener('click', () => {
+  $('play').hidden = true; $('note').hidden = false; $('note').textContent = 'Lighting the lamps';
+  const engine = new Engine({args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: false, focusCanvas: true,
+    gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false, fileSizes: {}});
+  engine.startGame().then(() => { $('cover').hidden = true; }).catch(fail);
+});
+}
+</script>
+</body>
+</html>
