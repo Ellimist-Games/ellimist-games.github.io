@@ -13,12 +13,17 @@ Plain HTML and CSS, nothing to install. The whole website is the `docs` folder; 
 
 ## Change the words
 1. Double-click `Edit Website.command` in this folder. The website opens in your browser, ready to edit.
-2. Choose a page at the bottom left, click any text, and type.
-3. Click **Save** to keep the changes on this Mac, or **Put online** to save them and open GitHub Desktop.
-4. In GitHub Desktop, click **Push origin**. The website updates a few minutes later.
+2. Choose a page at the bottom left, click any text, and type. A blue box shows what is selected.
+3. Use the bar at the bottom:
+   - **Select more** grows the blue box to the list, card or whole section around the text.
+   - **Duplicate** adds a copy right after it. **Move** puts it where you click next. **Delete** removes it.
+   - Font, size, **B**, *I*, U and Color change everything in the blue box, or only the words you dragged across. **Original style** takes that off again.
+   - **Undo** and **Redo** go back and forward one change at a time.
+4. Click **Save** to keep the changes on this Mac, or **Put online** to save them and open GitHub Desktop.
+5. In GitHub Desktop, click **Push origin**. The website updates a few minutes later.
 
-Close the Terminal window when you are done. The editor changes words only. Menu words, like "Podcasts", are separate on each page.
-It does not change pictures, link addresses, or the page titles and descriptions that search engines show.
+Close the Terminal window when you are done. Menu words, like "Podcasts", are separate on each page.
+The editor does not change pictures, link addresses, or the page titles and descriptions that search engines show. A duplicated link or button goes to the same place as the first one.
 
 ## Look at it on this computer
 Run `python3 -m http.server 8123 --directory docs`, then open http://localhost:8123.
