@@ -40,7 +40,7 @@ copies it into `docs/rootwire/play`. Each version makes this folder about 50 MB 
 ## Add a game
 1. Copy the `docs/logothete` folder, give it the new game's name, and change the words and pictures in its `index.html`.
 2. Put the game's web export in its `play` folder. For Godot, turn **Thread Support** off in the Web export settings, so it runs on any host.
-3. In `docs/games/index.html`, copy one `<section class="game ...">` block and change it.
+3. In `docs/games/index.html`, copy one `<section class="game ...">` block and change it. Play links use `class="button"`, and Download links beside them use `class="button small"`.
 4. Add the game to the `<nav>` at the top of each page.
 5. In `docs/style.css`, copy the `.logothete{...}` line near the top to give the game its own colors.
 
