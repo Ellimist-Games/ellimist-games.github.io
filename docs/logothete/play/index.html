@@ -118,7 +118,7 @@ void main() {
 {
 // The engine and the game are stored compressed; unpack them when Godot asks for them.
 const ENGINE = 'engine.wasm.gz', PACK = 'game.pck.gz';
-const SIZES = {[ENGINE]: 9237423, [PACK]: 33243352};
+const SIZES = {[ENGINE]: 9237423, [PACK]: 33743051};
 const $ = id => document.getElementById(id), got = {};
 const fail = e => { console.error(e); $('note').textContent = 'The game could not start: ' + (e && e.message || e); $('bar').hidden = true; $('cover').hidden = false; };
 async function load(name) {
