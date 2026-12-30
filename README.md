@@ -11,6 +11,15 @@ Podcast recordings do not go in this folder. They live on the podcast host and Y
 
 Plain HTML and CSS, nothing to install. The whole website is the `docs` folder; upload that folder to any web host.
 
+## Change the words
+1. Double-click `Edit Website.command` in this folder. The website opens in your browser, ready to edit.
+2. Choose a page at the bottom left, click any text, and type.
+3. Click **Save** to keep the changes on this Mac, or **Put online** to save them and open GitHub Desktop.
+4. In GitHub Desktop, click **Push origin**. The website updates a few minutes later.
+
+Close the Terminal window when you are done. The editor changes words only. Menu words, like "Podcasts", are separate on each page.
+It does not change pictures, link addresses, or the page titles and descriptions that search engines show.
+
 ## Look at it on this computer
 Run `python3 -m http.server 8123 --directory docs`, then open http://localhost:8123.
 Opening the files by double-click shows the pages, but games will not start that way.
