@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>The Logothete</title>
-<meta name="claude:search" content="A playable strategy game in Byzantine mosaic style. You run a palace office: read the trouble marked on a map, choose which agents to send, and keep the Palace, Church, Army and Street on your side. Two maps, a city and an eastern frontier, and eight agents. A dispatch management game with short timed days.">
+<meta name="description" content="Somebody stole the army's pay. You run the only office that cares. A strategy game in Byzantine mosaic, free in your browser.">
+<meta name="claude:search" content="A playable strategy game in Byzantine mosaic style. You run a palace office: read the trouble marked on a map, choose who to send, and keep the Palace, Church, Army and Street on your side while you find out who stole the army's pay. Three levels, fourteen characters, thirteen endings.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Logothete">
+<meta property="og:description" content="Somebody stole the army's pay. You run the only office that cares. A strategy game in Byzantine mosaic, free in your browser.">
+<meta property="og:url" content="https://austinople.com/logothete/play/">
+<meta property="og:image" content="https://austinople.com/logothete/play/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="touch.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
 @font-face{font-family:Title;src:url(title.ttf);font-weight:400 900;font-display:block}
@@ -118,7 +129,7 @@ void main() {
 {
 // The engine and the game are stored compressed; unpack them when Godot asks for them.
 const ENGINE = 'engine.wasm.gz', PACK = 'game.pck.gz';
-const SIZES = {[ENGINE]: 9237423, [PACK]: 33743051};
+const SIZES = {[ENGINE]: 9237423, [PACK]: 41237943};
 const $ = id => document.getElementById(id), got = {};
 const fail = e => { console.error(e); $('note').textContent = 'The game could not start: ' + (e && e.message || e); $('bar').hidden = true; $('cover').hidden = false; };
 async function load(name) {
