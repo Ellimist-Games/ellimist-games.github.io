@@ -6,7 +6,7 @@
 .rootwire{--ground:#221f42;--ink:#f6eee6;--quiet:#cbc5e0;--accent:#ff9a54;--on-accent:#221126;--title:Alegreya,Georgia,serif}
 
 *{box-sizing:border-box;min-width:0}
-html{color-scheme:dark}
+html{color-scheme:dark;caret-color:transparent} /* no blinking cursor in the text, even with caret browsing on */
 body{margin:0;background:#17152e;color:#f7eeda;font:500 18px/1.5 Alegreya,Georgia,serif;overflow-x:clip}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit;text-underline-offset:.2em}

@@ -46,7 +46,7 @@
   }
 
   const css = document.createElement('style');
-  css.textContent = `[data-words]{cursor:text;border-radius:2px;outline:none!important}
+  css.textContent = `[data-words]{cursor:text;caret-color:currentColor;border-radius:2px;outline:none!important}
     [data-words]:hover:not(:focus){outline:2px dashed currentColor!important;outline-offset:3px}
     .edit-moving *{cursor:pointer!important}
     label:has([data-words]) input{pointer-events:none}`;
