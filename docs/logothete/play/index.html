@@ -6,16 +6,18 @@
 <meta name="claude:search" content="A playable strategy game in Byzantine mosaic style. You run a palace office: read the trouble marked on a map, choose which agents to send, and keep the Palace, Church, Army and Street on your side. Two maps, a city and an eastern frontier, and eight agents. A dispatch management game with short timed days.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
+@font-face{font-family:Title;src:url(title.ttf);font-weight:400 900;font-display:block}
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#26131f;color:#efe4cb;font:17px/1.45 Palatino,"Palatino Linotype","Book Antiqua",serif;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;display:block;outline:none}
-#cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:#4a1f38;border:10px solid #1f3f73;outline:3px solid #d8a93a;outline-offset:-14px}
-h1{margin:0;font-size:clamp(32px,8vw,52px);line-height:1.05;color:#f0cf73}
-p{margin:0;max-width:34ch}
+#cover{isolation:isolate;position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:#4a1f38 url(field.jpg) center/cover;border:22px solid #1f3f73;border-image:url(border.png) 44/22px round}
+h1{margin:0;font:700 clamp(30px,7.5vw,60px)/1.05 Title,Palatino,serif;color:#f0cf73;text-shadow:0 0 3px #26131f,0 2px 5px #26131f,0 0 16px #26131f}
+p{margin:0;max-width:34ch;text-shadow:0 0 3px #26131f,0 1px 4px #26131f}
 progress{width:min(280px,70vw);height:12px;accent-color:#d8a93a}
-button{min-height:48px;padding:0 28px;font:inherit;font-size:19px;color:#26131f;background:#f0cf73;border:2px solid #d8a93a;border-radius:3px}
+button{min-height:54px;padding:0 48px;font:inherit;font-size:22px;color:#efe4cb;background:#2c1424;border:4px solid #d8a93a;border-radius:3px}
 button:focus-visible{outline:3px solid #efe4cb}
+#shine{position:absolute;inset:-22px;width:calc(100% + 44px);height:calc(100% + 44px);z-index:-1}
 #turn{display:none}
 @media (orientation:portrait) and (max-width:700px){#turn{display:block}}
 [hidden]{display:none!important}
@@ -24,18 +26,99 @@ button:focus-visible{outline:3px solid #efe4cb}
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
 <div id="cover">
+<canvas id="shine" aria-hidden="true"></canvas>
 <h1>The Logothete</h1>
 <p id="turn">Turn your phone sideways to play.</p>
 <p id="note" role="status">Laying the tiles</p>
 <progress id="bar" max="1" value="0"></progress>
 <button id="play" hidden>Play</button>
 </div>
+<script>
+// The gold tiles shine; the purple stone stays quiet. Every tile faces a slightly different way and catches the light on its own, as in the game (shaders/mosaic.gdshader).
+// The light follows a finger or the mouse, and wanders by itself until then. Without WebGL the page keeps its still picture.
+(async () => {
+  const canvas = document.getElementById('shine'), cover = document.getElementById('cover');
+  try {
+    const pictures = await Promise.all(['field.jpg', 'field_data.png', 'border.png', 'border_data.png'].map(src => {
+      const i = new Image(); i.src = src; return i.decode().then(() => i); }));
+    if (cover.hidden) return;
+    const gl = canvas.getContext('webgl2', {alpha: false, antialias: false});
+    if (!gl) throw new Error('no WebGL');
+    const part = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const program = gl.createProgram();
+    gl.attachShader(program, part(gl.VERTEX_SHADER, `#version 300 es
+void main() { gl_Position = vec4(vec2(gl_VertexID % 2, gl_VertexID / 2) * 4.0 - 1.0, 0.0, 1.0); }`));
+    gl.attachShader(program, part(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;
+uniform sampler2D t0, t1, t2, t3;
+uniform vec2 size, lamp;
+uniform float dpr, time;
+out vec4 color;
+// One axis of the border: corners as they are, the middle repeated a whole number of times.
+float edge(float p, float s) {
+  if (p < 22.0) return p;
+  if (p > s - 22.0) return 244.0 - (s - p);
+  float room = s - 44.0, times = max(1.0, floor(room / 40.0 + 0.5));
+  return 22.0 + mod((p - 22.0) * times * 40.0 / room, 40.0);
+}
+void main() {
+  vec2 p = gl_FragCoord.xy / dpr; p.y = size.y - p.y;
+  vec4 c, d;
+  if (min(min(p.x, p.y), min(size.x - p.x, size.y - p.y)) < 22.0) {
+    vec2 uv = vec2(edge(p.x, size.x), edge(p.y, size.y)) / 244.0;
+    c = textureLod(t2, uv, 0.0); d = textureLod(t3, uv, 0.0);
+  } else {
+    vec2 room = size - 44.0; float zoom = max(room.x / 1280.0, room.y / 720.0);
+    vec2 uv = ((p - size * 0.5) / zoom + vec2(640.0, 360.0)) / vec2(1280.0, 720.0);
+    c = texture(t0, uv); d = textureLod(t1, uv, 0.0);
+  }
+  float away = distance(p, lamp), near = exp(-away * away / 26000.0);
+  float spark = pow(max(cos(d.g * 6.2831 * 3.0 + away * 0.035 + time * 0.6), 0.0), 18.0);
+  c.rgb += d.r * (vec3(1.0, 0.86, 0.5) * spark * (0.2 + 0.5 * near) + vec3(0.10, 0.07, 0.02) * near);
+  color = vec4(c.rgb * (1.0 + 0.10 * near * d.r), 1.0);
+}`));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const at = name => gl.getUniformLocation(program, name);
+    pictures.forEach((picture, i) => {
+      gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+      const wrap = gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+      if (i === 0) gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, i === 0 ? gl.LINEAR_MIPMAP_LINEAR : i === 2 ? gl.LINEAR : gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, i % 2 ? gl.NEAREST : gl.LINEAR);
+      gl.uniform1i(at('t' + i), i);
+    });
+    const where = {size: at('size'), lamp: at('lamp'), dpr: at('dpr'), time: at('time')};
+    let hand = null, x = 0, y = 0;
+    addEventListener('pointermove', e => { hand = [e.clientX, e.clientY]; });
+    addEventListener('pointerdown', e => { hand = [e.clientX, e.clientY]; });
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let begun = 0;
+    const draw = now => {
+      if (cover.hidden) { gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.remove(); return; }  // the game has started
+      const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), t = still ? 2 : now / 1000;
+      const W = Math.round(w * dpr), H = Math.round(h * dpr);
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
+      const goal = hand && !still ? hand : [w * (0.5 + 0.42 * Math.sin(t * 0.45)), h * (0.5 + 0.36 * Math.sin(t * 0.31 + 1))];
+      const ease = begun ? 1 - Math.exp((begun - now) / 130) : 1; begun = now;
+      x += (goal[0] - x) * ease; y += (goal[1] - y) * ease;
+      gl.uniform2f(where.size, w, h); gl.uniform2f(where.lamp, x, y); gl.uniform1f(where.dpr, dpr); gl.uniform1f(where.time, t);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  } catch (e) { console.warn('The tiles stay still:', e); canvas.remove(); }
+})();
+</script>
 <script src="index.js"></script>
 <script>
 {
-// The engine is stored compressed; unpack it when Godot asks for it.
-const ENGINE = 'engine.wasm.gz', PACK = 'index.pck';
-const SIZES = {[ENGINE]: 9237423, [PACK]: 31858792};
+// The engine and the game are stored compressed; unpack them when Godot asks for them.
+const ENGINE = 'engine.wasm.gz', PACK = 'game.pck.gz';
+const SIZES = {[ENGINE]: 9237423, [PACK]: 33243352};
 const $ = id => document.getElementById(id), got = {};
 const fail = e => { console.error(e); $('note').textContent = 'The game could not start: ' + (e && e.message || e); $('bar').hidden = true; $('cover').hidden = false; };
 async function load(name) {
@@ -57,7 +140,7 @@ async function unpack(blob) {
   if (head[0] !== 0x1f || head[1] !== 0x8b) return blob;  // the server already unpacked it
   return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
 }
-Promise.all([load(ENGINE).then(unpack), load(PACK)]).then(([wasm, pack]) => {
+Promise.all([load(ENGINE).then(unpack), load(PACK).then(unpack)]).then(([wasm, pack]) => {
   window.fetch = (url, opts) => {
     const name = String(url && url.url || url);
     if (name.endsWith('index.wasm')) return Promise.resolve(new Response(wasm, {headers: {'Content-Type': 'application/wasm'}}));
