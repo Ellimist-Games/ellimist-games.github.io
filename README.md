@@ -1,9 +1,9 @@
-# Austintinople Entertainment: the website
+# Austinople Entertainment: the website
 
 | Page | Folder |
 |---|---|
-| Austintinople Entertainment (the front door) | `docs/index.html` |
-| Austintinople Podcast Network | `docs/podcasts` |
+| Austinople Entertainment (the front door) | `docs/index.html` |
+| Austinople Podcast Network | `docs/podcasts` |
 | Ellimist Games | `docs/games` |
 | Each game | `docs/logothete`, `docs/rootwire` |
 
