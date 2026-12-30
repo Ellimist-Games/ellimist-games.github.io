@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rootwire</title>
+<meta name="description" content="A town game set so far in the future it feels like the past. Play in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="index.icon.png">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#17141f;color:#f6eee6;font:18px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;display:block;outline:none}
+#cover{position:fixed;inset:0;display:grid;align-content:end;justify-items:center;gap:14px;padding:24px 24px 9vh;text-align:center;background:linear-gradient(transparent 20%,rgb(23 20 31/.72) 58%,#17141f 92%),#17141f url(cover.jpg) center/cover}
+h1{margin:0;font-size:clamp(40px,8vw,76px);line-height:1;font-weight:600}
+p{margin:0;max-width:44ch}
+.quiet{font-size:16px;color:#cbc5e0}
+progress{width:min(320px,70vw);height:12px;accent-color:#ff9a54}
+button{min-height:52px;padding:0 44px;font:inherit;font-size:21px;font-weight:600;color:#221126;background:#ff9a54;border:0;border-radius:6px;cursor:pointer}
+button:hover{background:#ffb27c}
+button:focus-visible{outline:3px solid #f6eee6;outline-offset:3px}
+#phone{display:none;color:#ffb27c}
+@media (hover:none) and (pointer:coarse){#phone{display:block}#desk{display:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="cover">
+<h1>Rootwire</h1>
+<p>The sun is old, the gods are in the trees, and magic has returned to Earth.</p>
+<p id="note" class="quiet" role="status">Loading</p>
+<progress id="bar" max="1" value="0" aria-label="Loading"></progress>
+<button id="play" hidden>Play</button>
+<p id="desk" class="quiet">Played with a mouse and keyboard. Save before you close the tab.</p>
+<p id="phone">Rootwire needs a mouse and keyboard, so please open it on a computer.</p>
+</div>
+<script src="index.js?v=724dcb8dae"></script>
+<script>
+// Made by tools/release/build.py from tools/release/page.html; change it there.
+{
+const VERSION = '724dcb8dae', ENGINE = 'engine.bin', PACK = 'index.pck', TOTAL = 52209394;
+const $ = id => document.getElementById(id), got = {}, plain = window.fetch.bind(window);
+const fail = e => { console.error(e); $('note').textContent = 'The game could not start: ' + (e && e.message || e); $('note').hidden = false; $('bar').hidden = true; $('play').hidden = true; $('cover').hidden = false; };
+
+// Every Godot game on one website shares one box of saves, and two open at once can empty each
+// other's. So Rootwire has a box of its own. (Port 8060 is play_in_browser.command, where it is
+// alone, and where older saves may be.)
+if (location.port !== '8060') {
+  const open = indexedDB.open.bind(indexedDB);
+  indexedDB.open = (name, ...rest) => open(name === '/userfs' ? 'rootwire' : name, ...rest);
+}
+
+async function load(name) {
+  const r = await plain(name + '?v=' + VERSION);  // a new version never mixes with files the browser kept
+  if (!r.ok) throw new Error(name + ' did not load (' + r.status + ')');
+  const parts = [], reader = r.body.getReader();
+  got[name] = 0;
+  for (;;) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    parts.push(value); got[name] += value.length;
+    const now = Object.values(got).reduce((a, b) => a + b);
+    $('bar').value = Math.min(1, now / TOTAL);
+    $('note').textContent = 'Loading, ' + Math.round(now / 1e6) + ' of ' + Math.round(TOTAL / 1e6) + ' MB';
+  }
+  return new Blob(parts);
+}
+async function unpack(blob) {
+  const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  if (head[0] !== 0x1f || head[1] !== 0x8b) return blob;  // the server already unpacked it
+  return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+}
+
+const missing = typeof Engine === 'undefined' ? ['index.js'] : Engine.getMissingFeatures({threads: false});
+if (missing.length) fail(new Error('this browser is missing something it needs (' + missing.join(', ') + ')'));
+else Promise.all([load(ENGINE).then(unpack), load(PACK)]).then(([wasm, pack]) => {
+  window.fetch = (what, how) => {
+    const name = String(what && what.url || what);
+    if (name.endsWith('index.wasm')) return Promise.resolve(new Response(wasm, {headers: {'Content-Type': 'application/wasm'}}));
+    if (name.endsWith('index.pck')) return Promise.resolve(new Response(pack));
+    return plain(what, how);
+  };
+  $('bar').hidden = true; $('note').hidden = true; $('play').hidden = false; $('play').focus();
+}).catch(fail);
+
+// Starting from a click is what lets a browser play sound.
+$('play').addEventListener('click', () => {
+  $('play').hidden = true; $('note').hidden = false; $('note').textContent = 'Lighting the fire';
+  window.addEventListener('beforeunload', e => { e.preventDefault(); e.returnValue = ''; });
+  const engine = new Engine({args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: false, focusCanvas: true,
+    gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false, fileSizes: {}});
+  engine.startGame().then(() => { $('cover').hidden = true; }).catch(fail);
+});
+}
+</script>
+</body>
+</html>
