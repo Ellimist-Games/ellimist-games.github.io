@@ -1,4 +1,4 @@
-# Austin's Games: the website
+# Ellimist Games: the website
 
 Plain HTML and CSS, nothing to install. The whole website is the `docs` folder; upload that folder to any web host.
 
